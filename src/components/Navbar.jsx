@@ -8,6 +8,8 @@ import {
   LogOut,
   CheckCircle2,
   Clock,
+  RefreshCw,
+  Truck,
 } from "lucide-react";
 
 // Demo notifications (baad mein backend API se aayengi)
@@ -28,16 +30,14 @@ const INITIAL_NOTIFICATIONS = [
   },
 ];
 
-export default function Navbar({ activePage, onNavigate }) {
+export default function Navbar({ activePage, onNavigate, userMode = "customer" }) {
   const [showNotif, setShowNotif] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
 
   const navRef = useRef(null);
-
   const unreadCount = notifications.filter((n) => n.unread).length;
 
-  // Bahar click karne par dropdowns band karne ke liye
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
@@ -58,21 +58,21 @@ export default function Navbar({ activePage, onNavigate }) {
       ref={navRef}
       className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-orange-100"
     >
-      <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-        {/* LEFT: Logo */}
+      <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        {/* LEFT: Dameeto ProShip Logo */}
         <button
           onClick={() => onNavigate("home")}
           className="flex items-center gap-2.5 text-left cursor-pointer group"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#fe3d00] text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:scale-105 transition">
-            C
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fe3d00] to-orange-600 text-white flex items-center justify-center shadow-sm shadow-[#fe3d00]/25 group-hover:scale-105 transition shrink-0">
+            <Truck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="font-bold text-base leading-tight text-neutral-900">
-              CozyDrop
+            <h1 className="font-extrabold text-sm sm:text-base leading-tight text-neutral-900 tracking-tight">
+              Dameeto <span className="text-[#fe3d00]">ProShip</span>
             </h1>
-            <p className="text-[11px] text-neutral-500 hidden sm:block">
-              Hustle-free local delivery
+            <p className="text-[10px] sm:text-[11px] font-medium text-neutral-500 leading-tight">
+              Courier & Logistics Solution
             </p>
           </div>
         </button>
@@ -88,7 +88,11 @@ export default function Navbar({ activePage, onNavigate }) {
                 : "bg-orange-50 hover:bg-orange-100 text-neutral-800"
             }`}
           >
-            <Store className="w-4 h-4 text-[#fe3d00] shrink-0" style={activePage === "register" ? { color: "white" } : {}} />
+            <Store
+              className={`w-4 h-4 shrink-0 ${
+                activePage === "register" ? "text-white" : "text-[#fe3d00]"
+              }`}
+            />
             <span className="hidden sm:inline">Become a Picker</span>
             <span className="sm:hidden">Picker</span>
           </button>
@@ -171,19 +175,47 @@ export default function Navbar({ activePage, onNavigate }) {
                 setShowUserMenu((prev) => !prev);
                 setShowNotif(false);
               }}
-              className="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white flex items-center justify-center transition cursor-pointer"
-              title="Account"
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition cursor-pointer ${
+                activePage === "profile"
+                  ? "bg-[#fe3d00] text-white"
+                  : "bg-neutral-900 hover:bg-neutral-800 text-white"
+              }`}
+              title="Account & Switch Mode"
             >
               <User className="w-4 h-4" />
             </button>
 
             {/* User Dropdown */}
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden z-40 py-1.5">
-                <div className="px-4 py-2.5 border-b border-orange-100">
-                  <p className="text-xs font-bold text-neutral-900">Guest User</p>
-                  <p className="text-[11px] text-neutral-500">CozyDrop Member</p>
+              <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden z-40 py-1.5">
+                <div className="px-4 py-2.5 border-b border-orange-100 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-neutral-900">ProShip Account</p>
+                    <p className="text-[11px] text-neutral-500 capitalize">
+                      {userMode} Mode
+                    </p>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                      userMode === "picker"
+                        ? "bg-neutral-900 text-white"
+                        : "bg-orange-50 text-[#fe3d00]"
+                    }`}
+                  >
+                    {userMode}
+                  </span>
                 </div>
+
+                <button
+                  onClick={() => {
+                    setShowUserMenu(false);
+                    onNavigate("profile");
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#fe3d00] hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>My Profile / Switch Mode</span>
+                </button>
 
                 <button
                   onClick={() => {

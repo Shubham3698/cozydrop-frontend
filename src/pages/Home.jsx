@@ -11,6 +11,15 @@ import {
   Loader2,
   RefreshCw,
   Package,
+  Truck,
+  Boxes,
+  ArrowDown,
+  Store,
+  Sparkles,
+  CheckCircle2,
+  Briefcase,
+  PhoneOff,
+  Radio,
 } from "lucide-react";
 import PickerMap from "../components/PickerMap";
 
@@ -33,6 +42,31 @@ function formatDistance(km) {
   return `${km.toFixed(1)} km`;
 }
 
+// Real-life Scenario Cards
+const SCENARIOS = [
+  {
+    tag: "Office & College",
+    title: "Ghar pe koi nahi hai?",
+    desc: "Delivery missed hone ka tension khatam. Aapka parcel nazdeeki verified shop pe safe rahega, shaam ko aaram se le lo.",
+    img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
+    icon: Briefcase,
+  },
+  {
+    tag: "Zero Irritation",
+    title: "Delivery boy ke 10 calls?",
+    desc: "Meeting ya neend mein baar-baar address samjhane ki zaroorat nahi. Seedha local picker hub pe drop hoga.",
+    img: "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80",
+    icon: PhoneOff,
+  },
+  {
+    tag: "ProShip Cargo",
+    title: "Pan-India Express Dispatch",
+    desc: "Dukaan, brand ya personal parcels — fast pickup, live tracking aur reliable multi-city cargo network.",
+    img: "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=800&q=80",
+    icon: Truck,
+  },
+];
+
 export default function Home({
   pickers = [],
   loading = false,
@@ -49,6 +83,11 @@ export default function Home({
   const [errorMsg, setErrorMsg] = useState("");
   const [selectedPicker, setSelectedPicker] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+
+  const scrollToCozyDrop = () => {
+    const el = document.getElementById("cozydrop-finder");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
 
   const handleAddressSearch = async (e) => {
     e.preventDefault();
@@ -71,7 +110,9 @@ export default function Home({
         setUserCoords({ lat, lng });
         setActiveLocationName(data[0].display_name.split(",").slice(0, 2).join(","));
       } else {
-        setErrorMsg("Ye location nahi mili. Thoda clear area ya pincode daalo (jaise 'Malad West, Mumbai').");
+        setErrorMsg(
+          "Ye location nahi mili. Thoda clear area ya pincode daalo (jaise 'Malad West, Mumbai')."
+        );
       }
     } catch {
       setErrorMsg("Location search karne mein dikkat aayi. Internet check karo.");
@@ -98,7 +139,9 @@ export default function Home({
         setIsSearching(false);
       },
       () => {
-        setErrorMsg("Location permission deny ho gayi. Browser settings se allow karo ya address type karo.");
+        setErrorMsg(
+          "Location permission deny ho gayi. Browser settings se allow karo ya address type karo."
+        );
         setIsSearching(false);
       },
       { enableHighAccuracy: true }
@@ -130,14 +173,267 @@ export default function Home({
   };
 
   return (
-    <div className="min-h-screen bg-[#fff8f3] text-neutral-900 pb-20">
-      {/* Main Content */}
-      <main className="max-w-3xl mx-auto px-4 pt-6">
+    <div className="min-h-screen bg-[#fff8f3] text-neutral-900 pb-20 overflow-x-hidden">
+      {/* Custom Smooth Keyframe Animations */}
+      <style>{`
+        @keyframes floatY {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
+        }
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          50% { transform: translateY(8px) translateX(5px); }
+        }
+        @keyframes progressFlow {
+          0% { width: 22%; }
+          50% { width: 82%; }
+          100% { width: 22%; }
+        }
+        .animate-float { animation: floatY 4.5s ease-in-out infinite; }
+        .animate-float-slow { animation: floatSlow 6s ease-in-out infinite; }
+        .animate-progress-flow { animation: progressFlow 5s ease-in-out infinite; }
+      `}</style>
+
+      {/* =========================================
+          1. DAMEETO PROSHIP — ALIVE CARGO HERO
+         ========================================= */}
+      <section className="bg-neutral-950 text-white relative overflow-hidden">
+        {/* Glowing Abstract Shapes */}
+        <div className="absolute -top-24 -left-24 w-80 h-80 bg-[#fe3d00]/25 rounded-full blur-3xl pointer-events-none animate-pulse" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-orange-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div
+          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          style={{
+            backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
+            backgroundSize: "26px 26px",
+          }}
+        />
+
+        <div className="max-w-5xl mx-auto px-4 pt-10 pb-14 sm:pt-14 sm:pb-16 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            {/* LEFT: Brand Copy & CTAs */}
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wider uppercase text-orange-300 mb-5">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#fe3d00] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#fe3d00]"></span>
+                </span>
+                <span>Dameeto ProShip • Live Logistics Network</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+                Smart Courier, Cargo &{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#fe3d00] to-amber-400">
+                  Cozy Last-Mile
+                </span>{" "}
+                Delivery.
+              </h1>
+
+              <p className="text-sm sm:text-base text-neutral-400 mt-4 max-w-xl leading-relaxed">
+                Pan-India cargo dispatch se lekar aapke mohalle ke trusted local picker tak — Dameeto ProShip banata hai har delivery ko fast, live-tracked aur zero-stress.
+              </p>
+
+              {/* Hero CTAs */}
+              <div className="flex flex-wrap items-center gap-3 mt-7">
+                <button
+                  onClick={scrollToCozyDrop}
+                  className="px-5 py-3.5 rounded-2xl bg-[#fe3d00] hover:bg-[#e53700] text-white font-semibold text-sm transition cursor-pointer flex items-center gap-2 shadow-lg shadow-[#fe3d00]/30"
+                >
+                  <span>Explore CozyDrop</span>
+                  <ArrowDown className="w-4 h-4 animate-bounce" />
+                </button>
+
+                <button
+                  onClick={onOpenRegister}
+                  className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition cursor-pointer flex items-center gap-2"
+                >
+                  <Store className="w-4 h-4 text-orange-300" />
+                  <span>Join as Local Picker</span>
+                </button>
+              </div>
+
+              {/* Live Metrics Strip */}
+              <div className="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-white/10 max-w-md">
+                <div>
+                  <p className="text-xl sm:text-2xl font-extrabold text-white">
+                    {pickers.length > 0 ? `${pickers.length}+` : "50+"}
+                  </p>
+                  <p className="text-[11px] text-neutral-400">Active Local Hubs</p>
+                </div>
+                <div>
+                  <p className="text-xl sm:text-2xl font-extrabold text-[#fe3d00]">4-Digit</p>
+                  <p className="text-[11px] text-neutral-400">OTP Safe Handover</p>
+                </div>
+                <div>
+                  <p className="text-xl sm:text-2xl font-extrabold text-emerald-400">Zero</p>
+                  <p className="text-[11px] text-neutral-400">Missed Deliveries</p>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT: Alive Visual Stage + Floating Live Cards */}
+            <div className="lg:col-span-5 relative">
+              <div className="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-neutral-900">
+                <img
+                  src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=80"
+                  alt="Dameeto ProShip Logistics"
+                  className="w-full h-72 sm:h-80 object-cover opacity-80"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/30 to-transparent" />
+
+                {/* Floating Card 1: Live Working Progress */}
+                <div className="absolute top-4 left-4 right-4 sm:right-auto sm:w-64 bg-neutral-950/85 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 shadow-xl animate-float">
+                  <div className="flex items-center justify-between text-[11px] mb-2">
+                    <span className="font-bold text-white flex items-center gap-1.5">
+                      <Radio className="w-3.5 h-3.5 text-[#fe3d00] animate-pulse" />
+                      Live Dispatch #DP-402
+                    </span>
+                    <span className="text-emerald-400 font-semibold">In Transit</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[#fe3d00] to-amber-400 rounded-full animate-progress-flow" />
+                  </div>
+                  <p className="text-[10px] text-neutral-400 mt-1.5">
+                    Heading to Malad West CozyDrop Hub • ETA 18 mins
+                  </p>
+                </div>
+
+                {/* Floating Card 2: OTP Handover Verified */}
+                <div className="absolute bottom-4 right-4 left-4 sm:left-auto sm:w-60 bg-white/95 backdrop-blur-md text-neutral-900 rounded-2xl p-3.5 shadow-xl border border-orange-100 animate-float-slow">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-extrabold text-neutral-900">
+                        Safe at Local Picker
+                      </p>
+                      <p className="text-[11px] text-neutral-500">
+                        OTP Ready • Pick at 7:30 PM
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================
+          2. REAL-WORLD SCENARIOS (VISUAL CARDS)
+         ========================================= */}
+      <section className="max-w-5xl mx-auto px-4 pt-10">
+        <div className="text-center max-w-xl mx-auto mb-7">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#fe3d00]">
+            Built for Real Life
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 mt-1">
+            Har Delivery Situation ka Smart Solution
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {SCENARIOS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="group bg-white rounded-3xl overflow-hidden border border-orange-100 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+              >
+                <div className="relative h-44 overflow-hidden">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/95 text-neutral-900 px-2.5 py-1 rounded-full shadow-xs">
+                    <Icon className="w-3.5 h-3.5 text-[#fe3d00]" />
+                    {item.tag}
+                  </span>
+                </div>
+                <div className="p-5">
+                  <h3 className="font-bold text-base text-neutral-900">{item.title}</h3>
+                  <p className="text-xs text-neutral-600 mt-1.5 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =========================================
+          3. INTRODUCING COZYDROP (LIVE FLOW BRIDGE)
+         ========================================= */}
+      <section className="max-w-3xl mx-auto px-4 pt-10 pb-2">
+        <div className="relative bg-gradient-to-br from-orange-50 via-white to-amber-50/60 rounded-3xl p-6 border border-orange-200 shadow-xs overflow-hidden">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#fe3d00] bg-white px-3 py-1 rounded-full border border-orange-200 mb-3">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Introducing CozyDrop by ProShip</span>
+          </div>
+
+          <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-900">
+            Find Your Nearest Trusted Picker
+          </h2>
+          <p className="text-sm text-neutral-600 mt-1.5 leading-relaxed">
+            Apne area ke bharosemand local shop pe parcel drop karwao — aur jab free ho tab khud le jao ya shaam ko ghar mangwa lo.
+          </p>
+
+          {/* Animated Working Progress Steps */}
+          <div className="mt-6 pt-5 border-t border-orange-100">
+            <div className="relative grid grid-cols-3 gap-2 text-center">
+              {/* Connecting Animated Bar */}
+              <div className="hidden sm:block absolute top-4 left-[16%] right-[16%] h-1 bg-orange-100 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#fe3d00] to-emerald-500 animate-progress-flow rounded-full" />
+              </div>
+
+              <div className="relative z-10">
+                <span className="inline-flex w-8 h-8 rounded-full bg-[#fe3d00] text-white text-xs font-bold items-center justify-center mb-1.5 shadow-sm ring-4 ring-white">
+                  1
+                </span>
+                <p className="text-xs font-bold text-neutral-900">Select Picker</p>
+                <p className="text-[11px] text-neutral-500 hidden sm:block">
+                  Sabse nazdeeki shop chuno
+                </p>
+              </div>
+
+              <div className="relative z-10">
+                <span className="inline-flex w-8 h-8 rounded-full bg-neutral-900 text-white text-xs font-bold items-center justify-center mb-1.5 shadow-sm ring-4 ring-white">
+                  2
+                </span>
+                <p className="text-xs font-bold text-neutral-900">Safe Drop</p>
+                <p className="text-[11px] text-neutral-500 hidden sm:block">
+                  C/O address pe order karo
+                </p>
+              </div>
+
+              <div className="relative z-10">
+                <span className="inline-flex w-8 h-8 rounded-full bg-emerald-600 text-white text-xs font-bold items-center justify-center mb-1.5 shadow-sm ring-4 ring-white">
+                  3
+                </span>
+                <p className="text-xs font-bold text-neutral-900">Cozy Handover</p>
+                <p className="text-[11px] text-neutral-500 hidden sm:block">
+                  4-digit OTP dikhao, parcel lo
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================
+          4. COZYDROP LIVE PICKER FINDER & MAP
+         ========================================= */}
+      <main id="cozydrop-finder" className="max-w-3xl mx-auto px-4 pt-6">
         {/* Search Box */}
         <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-orange-100 mb-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#fe3d00]">
-              Find Nearby Pickers
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#fe3d00] flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              CozyDrop Live Search
             </span>
             <button
               type="button"
@@ -150,11 +446,11 @@ export default function Home({
             </button>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 mb-1">
+          <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
             Apne area ke nazdeeki pickers dhoondho
-          </h2>
-          <p className="text-sm text-neutral-500 mb-4">
-            Apna area ya pincode daalo, ya current GPS choose karo — sabse paas wala picker upar dikhega.
+          </h3>
+          <p className="text-xs sm:text-sm text-neutral-500 mb-4">
+            Area ya pincode daalo, ya current GPS choose karo — sabse paas wala picker upar dikhega.
           </p>
 
           <form onSubmit={handleAddressSearch} className="flex gap-2">
