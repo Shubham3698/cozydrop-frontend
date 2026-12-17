@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Package,
   Truck,
-  Boxes,
   ArrowDown,
   Store,
   Sparkles,
@@ -146,6 +145,35 @@ export default function Home({
       },
       { enableHighAccuracy: true }
     );
+  };
+
+  // Map pe tap ya blue pin drag karke location set karne ka function
+  const handleMapLocationSelect = async (coords) => {
+    setUserCoords(coords);
+    setErrorMsg("");
+    setActiveLocationName(
+      `Pinned (${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)})`
+    );
+
+    // Background mein area ka naam fetch kar lo (Reverse Geocoding)
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}`
+      );
+      const data = await res.json();
+      if (data?.address) {
+        const area =
+          data.address.suburb ||
+          data.address.neighbourhood ||
+          data.address.road ||
+          data.address.city ||
+          "Pinned Location";
+        const city = data.address.city || data.address.state_district || "";
+        setActiveLocationName(city ? `${area}, ${city}` : area);
+      }
+    } catch {
+      // Agar reverse geocode fail ho toh coordinates wala naam already set hai
+    }
   };
 
   const sortedPickers = useMemo(() => {
@@ -450,7 +478,7 @@ export default function Home({
             Apne area ke nazdeeki pickers dhoondho
           </h3>
           <p className="text-xs sm:text-sm text-neutral-500 mb-4">
-            Area ya pincode daalo, ya current GPS choose karo — sabse paas wala picker upar dikhega.
+            Area ya pincode daalo, GPS choose karo, ya neeche map pe tap karke apna exact point select karo.
           </p>
 
           <form onSubmit={handleAddressSearch} className="flex gap-2">
@@ -507,12 +535,13 @@ export default function Home({
           )}
         </section>
 
-        {/* Live Map View */}
+        {/* Live Map View (Tap-to-Pin + Draggable Blue Pin) */}
         <PickerMap
           userCoords={userCoords}
           pickers={sortedPickers}
           radiusKm={radiusKm}
           onSelectPicker={(picker) => setSelectedPicker(picker)}
+          onMapLocationSelect={handleMapLocationSelect}
         />
 
         {/* Results Header */}
