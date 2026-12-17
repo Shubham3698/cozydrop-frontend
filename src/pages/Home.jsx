@@ -82,6 +82,7 @@ export default function Home({
   const [errorMsg, setErrorMsg] = useState("");
   const [selectedPicker, setSelectedPicker] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+  const [copiedMapId, setCopiedMapId] = useState(null);
 
   const scrollToCozyDrop = () => {
     const el = document.getElementById("cozydrop-finder");
@@ -198,6 +199,21 @@ export default function Home({
     navigator.clipboard.writeText(formattedAddress);
     setCopiedId(picker.id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  // Google Maps link copy karne ke liye
+  const handleCopyMapLink = (picker) => {
+    const mapUrl = `https://www.google.com/maps?q=${picker.lat},${picker.lng}`;
+    navigator.clipboard.writeText(mapUrl);
+    setCopiedMapId(picker.id);
+    setTimeout(() => setCopiedMapId(null), 2000);
+  };
+
+  // Seedha WhatsApp pe shop details + Map link share karne ke liye
+  const handleShareWhatsApp = (picker) => {
+    const mapUrl = `https://www.google.com/maps?q=${picker.lat},${picker.lng}`;
+    const text = `📍 *${picker.shopName}* (CozyDrop Picker: ${picker.id})\n🏠 ${picker.address}, ${picker.pincode}\n🗺️ Live Map Location: ${mapUrl}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 
   return (
@@ -698,15 +714,55 @@ export default function Home({
 
                     {isSelected && (
                       <div
-                        className="mt-3 p-3 rounded-xl bg-orange-50/70 border border-orange-200 text-xs text-neutral-700"
+                        className="mt-3 p-3.5 rounded-xl bg-orange-50/70 border border-orange-200 text-xs text-neutral-700 space-y-3"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <p className="font-semibold text-neutral-900 mb-1">
-                          Quick C/O Address:
-                        </p>
-                        <p className="font-mono text-[11px] bg-white p-2 rounded-lg border border-orange-100 select-all">
-                          C/O {picker.shopName} ({picker.id}), {picker.address}, {picker.pincode}
-                        </p>
+                        <div>
+                          <p className="font-semibold text-neutral-900 mb-1">
+                            Quick C/O Address:
+                          </p>
+                          <p className="font-mono text-[11px] bg-white p-2 rounded-lg border border-orange-100 select-all">
+                            C/O {picker.shopName} ({picker.id}), {picker.address}, {picker.pincode}
+                          </p>
+                        </div>
+
+                        {/* Map Share & Copy Buttons */}
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-orange-200/70">
+                          <button
+                            onClick={() => handleShareWhatsApp(picker)}
+                            className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                          >
+                            <Navigation className="w-3.5 h-3.5" />
+                            <span>Share on WhatsApp</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleCopyMapLink(picker)}
+                            className="py-2 px-3 rounded-xl bg-white hover:bg-orange-100 text-neutral-800 border border-orange-200 font-semibold text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                          >
+                            {copiedMapId === picker.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Map Link Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5 text-[#fe3d00]" />
+                                <span>Copy Map Link</span>
+                              </>
+                            )}
+                          </button>
+
+                          <a
+                            href={`https://www.google.com/maps?q=${picker.lat},${picker.lng}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="py-2 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5"
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-[#fe3d00]" />
+                            <span>Open Map</span>
+                          </a>
+                        </div>
                       </div>
                     )}
                   </div>
