@@ -6,13 +6,13 @@ import {
   Package,
   MapPin,
   LogOut,
+  LogIn,
   CheckCircle2,
   Clock,
   RefreshCw,
   Truck,
 } from "lucide-react";
 
-// Demo notifications (baad mein backend API se aayengi)
 const INITIAL_NOTIFICATIONS = [
   {
     id: 1,
@@ -30,7 +30,14 @@ const INITIAL_NOTIFICATIONS = [
   },
 ];
 
-export default function Navbar({ activePage, onNavigate, userMode = "customer" }) {
+export default function Navbar({
+  activePage,
+  onNavigate,
+  userMode = "customer",
+  currentUser = null,
+  onOpenLogin,
+  onLogout,
+}) {
   const [showNotif, setShowNotif] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
@@ -77,7 +84,7 @@ export default function Navbar({ activePage, onNavigate, userMode = "customer" }
           </div>
         </button>
 
-        {/* RIGHT: Actions + Notification + User */}
+        {/* RIGHT: Actions + Notification + Auth/User */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Become a Picker Button */}
           <button
@@ -113,7 +120,6 @@ export default function Navbar({ activePage, onNavigate, userMode = "customer" }
               )}
             </button>
 
-            {/* Notification Dropdown */}
             {showNotif && (
               <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden z-40">
                 <div className="px-4 py-3 border-b border-orange-100 flex items-center justify-between">
@@ -168,100 +174,118 @@ export default function Navbar({ activePage, onNavigate, userMode = "customer" }
             )}
           </div>
 
-          {/* User Profile Button */}
-          <div className="relative">
+          {/* Auth / User Profile Button */}
+          {!currentUser ? (
             <button
-              onClick={() => {
-                setShowUserMenu((prev) => !prev);
-                setShowNotif(false);
-              }}
-              className={`w-9 h-9 rounded-xl flex items-center justify-center transition cursor-pointer ${
-                activePage === "profile"
-                  ? "bg-[#fe3d00] text-white"
-                  : "bg-neutral-900 hover:bg-neutral-800 text-white"
-              }`}
-              title="Account & Switch Mode"
+              onClick={onOpenLogin}
+              className="flex items-center gap-1.5 bg-neutral-900 hover:bg-[#fe3d00] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer"
             >
-              <User className="w-4 h-4" />
+              <LogIn className="w-4 h-4" />
+              <span>Sign In</span>
             </button>
+          ) : (
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setShowUserMenu((prev) => !prev);
+                  setShowNotif(false);
+                }}
+                className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm transition cursor-pointer ${
+                  activePage === "profile"
+                    ? "bg-[#fe3d00] text-white"
+                    : "bg-neutral-900 hover:bg-neutral-800 text-white"
+                }`}
+                title="Account & Switch Mode"
+              >
+                {currentUser.name ? (
+                  currentUser.name.charAt(0).toUpperCase()
+                ) : (
+                  <User className="w-4 h-4" />
+                )}
+              </button>
 
-            {/* User Dropdown */}
-            {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden z-40 py-1.5">
-                <div className="px-4 py-2.5 border-b border-orange-100 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-neutral-900">ProShip Account</p>
-                    <p className="text-[11px] text-neutral-500 capitalize">
-                      {userMode} Mode
-                    </p>
+              {showUserMenu && (
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden z-40 py-1.5">
+                  <div className="px-4 py-2.5 border-b border-orange-100 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-neutral-900 truncate">
+                        {currentUser.name}
+                      </p>
+                      <p className="text-[11px] text-neutral-500 truncate">
+                        {currentUser.email}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase shrink-0 ${
+                        userMode === "picker"
+                          ? "bg-neutral-900 text-white"
+                          : "bg-orange-50 text-[#fe3d00]"
+                      }`}
+                    >
+                      {userMode}
+                    </span>
                   </div>
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                      userMode === "picker"
-                        ? "bg-neutral-900 text-white"
-                        : "bg-orange-50 text-[#fe3d00]"
-                    }`}
-                  >
-                    {userMode}
-                  </span>
-                </div>
 
-                <button
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    onNavigate("profile");
-                  }}
-                  className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#fe3d00] hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  <span>My Profile / Switch Mode</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    onNavigate("home");
-                  }}
-                  className="w-full px-4 py-2.5 text-left text-xs font-medium text-neutral-700 hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <MapPin className="w-4 h-4 text-[#fe3d00]" />
-                  <span>Find Nearby Pickers</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    onNavigate("my-parcels");
-                  }}
-                  className="w-full px-4 py-2.5 text-left text-xs font-medium text-neutral-700 hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Package className="w-4 h-4 text-[#fe3d00]" />
-                  <span>My Parcels</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    onNavigate("register");
-                  }}
-                  className="w-full px-4 py-2.5 text-left text-xs font-medium text-neutral-700 hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Store className="w-4 h-4 text-[#fe3d00]" />
-                  <span>Become a Picker</span>
-                </button>
-
-                <div className="border-t border-orange-100 mt-1 pt-1">
                   <button
-                    onClick={() => setShowUserMenu(false)}
-                    className="w-full px-4 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer"
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      onNavigate("profile");
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#fe3d00] hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
                   >
-                    <LogOut className="w-4 h-4" />
-                    <span>Sign Out</span>
+                    <RefreshCw className="w-4 h-4" />
+                    <span>My Profile / Switch Mode</span>
                   </button>
+
+                  <button
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      onNavigate("home");
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-xs font-medium text-neutral-700 hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <MapPin className="w-4 h-4 text-[#fe3d00]" />
+                    <span>Find Nearby Pickers</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      onNavigate("my-parcels");
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-xs font-medium text-neutral-700 hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Package className="w-4 h-4 text-[#fe3d00]" />
+                    <span>My Parcels</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      onNavigate("register");
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-xs font-medium text-neutral-700 hover:bg-orange-50 flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Store className="w-4 h-4 text-[#fe3d00]" />
+                    <span>Become a Picker</span>
+                  </button>
+
+                  <div className="border-t border-orange-100 mt-1 pt-1">
+                    <button
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        onLogout();
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </header>

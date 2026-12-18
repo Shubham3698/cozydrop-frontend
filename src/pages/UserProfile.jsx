@@ -9,18 +9,26 @@ import {
   Phone,
   Edit3,
   ArrowRight,
+  LogOut,
+  Mail,
 } from "lucide-react";
 
-export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
+export default function UserProfile({
+  currentUser,
+  userMode,
+  onSwitchMode,
+  onNavigate,
+  onLogout,
+}) {
   const [profile, setProfile] = useState(() => {
     const saved = localStorage.getItem("cozydrop_user_profile");
-    return saved
-      ? JSON.parse(saved)
-      : {
-          name: "Guest User",
-          phone: localStorage.getItem("cozydrop_user_phone") || "",
-          pickerId: "",
-        };
+    const parsed = saved ? JSON.parse(saved) : {};
+    return {
+      name: currentUser?.name || parsed.name || "CozyDrop User",
+      email: currentUser?.email || parsed.email || "",
+      phone: parsed.phone || localStorage.getItem("cozydrop_user_phone") || "",
+      pickerId: parsed.pickerId || "",
+    };
   });
 
   const [isEditing, setIsEditing] = useState(false);
@@ -29,6 +37,9 @@ export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
   const handleSaveProfile = (e) => {
     e.preventDefault();
     localStorage.setItem("cozydrop_user_profile", JSON.stringify(profile));
+    if (profile.name.trim()) {
+      localStorage.setItem("userName", profile.name.trim());
+    }
     if (profile.phone.trim()) {
       localStorage.setItem("cozydrop_user_phone", profile.phone.trim());
     }
@@ -40,7 +51,7 @@ export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
   return (
     <div className="min-h-screen bg-[#fff8f3] text-neutral-900 pb-20">
       <main className="max-w-2xl mx-auto px-4 pt-6 space-y-5">
-        {/* 1. Mode Switcher Card (Customer vs Picker) */}
+        {/* 1. Mode Switcher Card */}
         <section className="bg-white rounded-3xl p-5 shadow-sm border border-orange-100">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#fe3d00]">
@@ -87,20 +98,26 @@ export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
         {/* 2. User Profile Info Card */}
         <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-orange-100">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg ${
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg shrink-0 ${
                   userMode === "picker" ? "bg-neutral-900" : "bg-[#fe3d00]"
                 }`}
               >
                 {profile.name ? profile.name.charAt(0).toUpperCase() : "U"}
               </div>
-              <div>
-                <h2 className="font-bold text-base text-neutral-900">
-                  {profile.name || "Guest User"}
+              <div className="min-w-0">
+                <h2 className="font-bold text-base text-neutral-900 truncate">
+                  {profile.name}
                 </h2>
-                <p className="text-xs text-neutral-500 flex items-center gap-1">
-                  <Phone className="w-3 h-3" />
+                {profile.email && (
+                  <p className="text-xs text-neutral-500 flex items-center gap-1 truncate">
+                    <Mail className="w-3 h-3 shrink-0" />
+                    {profile.email}
+                  </p>
+                )}
+                <p className="text-xs text-neutral-500 flex items-center gap-1 mt-0.5">
+                  <Phone className="w-3 h-3 shrink-0" />
                   {profile.phone || "Phone number add karo"}
                 </p>
               </div>
@@ -108,7 +125,7 @@ export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
 
             <button
               onClick={() => setIsEditing((prev) => !prev)}
-              className="text-xs font-semibold text-[#fe3d00] bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition"
+              className="text-xs font-semibold text-[#fe3d00] bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition shrink-0"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>{isEditing ? "Cancel" : "Edit"}</span>
@@ -123,7 +140,10 @@ export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
           )}
 
           {isEditing && (
-            <form onSubmit={handleSaveProfile} className="space-y-3 pt-3 border-t border-orange-100">
+            <form
+              onSubmit={handleSaveProfile}
+              className="space-y-3 pt-3 border-t border-orange-100"
+            >
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 mb-1">
                   Aapka Naam
@@ -158,7 +178,9 @@ export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
                   <input
                     type="text"
                     value={profile.pickerId}
-                    onChange={(e) => setProfile({ ...profile, pickerId: e.target.value })}
+                    onChange={(e) =>
+                      setProfile({ ...profile, pickerId: e.target.value })
+                    }
                     placeholder="Ex: PKR-4821"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#fff8f3] border border-orange-200 text-sm focus:outline-none focus:border-[#fe3d00]"
                   />
@@ -247,6 +269,15 @@ export default function UserProfile({ userMode, onSwitchMode, onNavigate }) {
             </div>
           )}
         </section>
+
+        {/* 4. Sign Out Button */}
+        <button
+          onClick={onLogout}
+          className="w-full py-3.5 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Sign Out</span>
+        </button>
       </main>
     </div>
   );
